@@ -643,7 +643,7 @@
   /* ---------- Installation sur le téléphone ---------- */
 
   const CLE_INSTALLATION = 'blackjack-installation';
-  const RAPPEL = 14 * 24 * 3600 * 1000; // après « Plus tard », on n'en reparle pas avant deux semaines
+  const RAPPEL = 14 * 24 * 3600 * 1000; // après trois « Plus tard », on n'en reparle pas avant deux semaines
   const installation = lire(CLE_INSTALLATION);
   const fenetre = $('#invitation'), marche = $('#marche'), accepter = $('#accepter'), plusTard = $('#plus-tard');
   const installee = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -677,7 +677,7 @@
   }
   /* La fenêtre s'ouvre toute seule sur un téléphone, à l'accueil, jamais pendant une partie. */
   function proposerSiUtile() {
-    const refusRecent = Date.now() - (installation.refus || 0) < RAPPEL;
+    const refusRecent = (installation.fois || 0) >= 3 && Date.now() - (installation.refus || 0) < RAPPEL;
     if (accueil.hidden || menu.open || refusRecent || installation.faite || !matchMedia('(pointer: coarse)').matches) return;
     proposerInstallation();
   }
@@ -699,7 +699,7 @@
     if ((await demande.userChoice).outcome === 'accepted') noterInstallation({ faite: true });
   });
   plusTard.addEventListener('click', () => fenetre.close());
-  fenetre.addEventListener('close', () => noterInstallation({ refus: Date.now() }));
+  fenetre.addEventListener('close', () => noterInstallation({ refus: Date.now(), fois: (installation.fois || 0) + 1 }));
   $('#installer').addEventListener('click', () => { menu.close(); proposerInstallation(); });
 
   /* ---------- Début ---------- */
