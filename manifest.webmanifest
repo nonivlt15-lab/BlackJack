@@ -1,0 +1,22 @@
+{
+  "name": "Blackjack",
+  "short_name": "Blackjack",
+  "description": "Un blackjack simple et rapide, sans publicité. L'argent est fictif, il n'y a rien à acheter.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#256a33",
+  "theme_color": "#215e2d",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "capture-1.jpg", "sizes": "780x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "L'accueil" },
+    { "src": "capture-2.jpg", "sizes": "780x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "Une main en cours" },
+    { "src": "capture-3.jpg", "sizes": "780x1560", "type": "image/jpeg", "form_factor": "narrow", "label": "Trois mains séparées" }
+  ]
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Blackjack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Un blackjack simple et rapide, sans publicité, avec de l'argent fictif. Il marche aussi sans connexion.">
+<meta name="theme-color" content="#215e2d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blackjack, sans pub">
+<meta property="og:description" content="Un blackjack simple et rapide. L'argent est fictif, il n'y a rien à acheter.">
+<meta property="og:url" content="https://nonivlt15-lab.github.io/BlackJack/">
+<meta property="og:image" content="https://nonivlt15-lab.github.io/BlackJack/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Les dessins, écrits une seule fois et réutilisés partout -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="pique" viewBox="0 0 32 32"><path d="M16 2C10.5 9.5 3 13.5 3 19.7 3 23.3 5.8 25.9 9.1 25.9c2.3 0 4.3-1.2 5.6-3.1-.2 3-1.3 5.2-3.5 7.2h9.6c-2.2-2-3.3-4.2-3.5-7.2 1.3 1.9 3.3 3.1 5.6 3.1 3.3 0 6.1-2.6 6.1-6.2C29 13.5 21.5 9.5 16 2z"/></symbol>
+  <symbol id="coeur" viewBox="0 0 32 32"><path d="M16 29C7 21.5 2.5 16.5 2.5 10.8c0-4.1 3.1-7.1 6.9-7.1 2.7 0 5.1 1.5 6.6 4.2 1.5-2.7 3.9-4.2 6.6-4.2 3.8 0 6.9 3 6.9 7.1C29.5 16.5 25 21.5 16 29z"/></symbol>
+  <symbol id="trefle" viewBox="0 0 32 32"><circle cx="16" cy="8.8" r="6.6"/><circle cx="8.7" cy="18.8" r="6.6"/><circle cx="23.3" cy="18.8" r="6.6"/><path d="M12 13h8v8c.2 3.7 1.3 6.3 3.2 9H8.8c1.9-2.7 3-5.3 3.2-9z"/></symbol>
+  <symbol id="carreau" viewBox="0 0 32 32"><path d="M16 1.5C18.9 6.9 22.7 11.7 27.5 16 22.7 20.3 18.9 25.1 16 30.5 13.1 25.1 9.3 20.3 4.5 16 9.3 11.7 13.1 6.9 16 1.5z"/></symbol>
+  <symbol id="oui" viewBox="0 0 24 24"><path d="M4 13l5.5 5.5L20 6.5"/></symbol>
+  <symbol id="non" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
+  <symbol id="egal" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="etoile" viewBox="0 0 24 24"><path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17l-5.6 3.2 1.3-6.3L3 9.6l6.3-.7z" fill="currentColor"/></symbol>
+</svg>
+
+<!-- L'accueil : il est posé par-dessus la table, qui attend dessous -->
+<section id="accueil" aria-label="Accueil">
+  <h1 aria-label="Blackjack"><svg viewBox="0 0 360 92" aria-hidden="true"><defs><path id="arc3" d="M12 48Q180 104 348 48"/></defs><text><textPath href="#arc3" startOffset="50%">BLACKJACK</textPath></text></svg></h1>
+  <div class="eventail" aria-hidden="true">
+    <div class="face"><b>A</b><svg class="petit"><use href="#pique"/></svg><svg class="grand"><use href="#pique"/></svg></div>
+    <div class="face rougeoie"><b>K</b><svg class="petit"><use href="#coeur"/></svg><svg class="grand"><use href="#coeur"/></svg></div>
+    <span class="jeton j25">25</span><span class="jeton j100">100</span><span class="jeton j5">5</span>
+  </div>
+  <div class="choix">
+    <p id="solde-accueil"></p>
+    <button type="button" id="entrer">Jouer</button>
+    <button type="button" id="regler">Réglages et règles</button>
+  </div>
+</section>
+
+<main id="table">
+  <header>
+    <button type="button" id="enseigne" aria-label="Retour à l'accueil"><i><svg><use href="#pique"/></svg></i><i><svg><use href="#coeur"/></svg></i></button>
+    <output id="solde" aria-label="Solde"></output>
+    <button id="ouvrir" type="button" aria-label="Réglages et règles"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg></button>
+  </header>
+
+  <section id="banque" aria-label="Cartes de la banque">
+    <div id="sabot">
+      <div class="pile"><i class="dos"></i><i class="dos"></i><i class="dos"></i></div>
+      <div class="jauge"><i></i><b></b></div>
+      <small id="nb-jeux"></small>
+    </div>
+    <div class="main"><div class="cartes"></div><div class="pied"><output class="points" hidden></output></div></div>
+    <p id="assurance" hidden>Assurance<b></b></p>
+  </section>
+
+  <!-- Le milieu change selon le moment : miser, jouer, ou lire le résultat -->
+  <div id="milieu" data-mode="mise">
+    <svg id="feutre" viewBox="0 0 360 62" aria-hidden="true">
+      <defs><path id="arc1" d="M14 8Q180 48 346 8"/><path id="arc2" d="M30 34Q180 70 330 34"/></defs>
+      <text class="grand"><textPath href="#arc1" startOffset="50%">LE BLACKJACK PAIE 3 POUR 2</textPath></text>
+      <text class="petit"><textPath href="#arc2" startOffset="50%">La banque tire à 16 et reste à 17</textPath></text>
+    </svg>
+
+    <section id="panneau" aria-label="Panneau de jeu">
+      <p id="annonce" role="status" aria-live="polite">Faites vos jeux</p>
+      <button type="button" id="strategie" aria-label="Stratégie : montrer le bon coup" title="Stratégie"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M9.5 15.5c0-1.2-.6-2-1.3-2.8A6 6 0 1 1 15.8 12.7c-.7.8-1.3 1.6-1.3 2.8z"/></svg></button>
+
+      <div id="coups">
+        <div class="cote">
+          <button type="button" data-coup="separer" class="bleu"><i><svg viewBox="0 0 24 24"><path d="M12 21v-7L5 5M12 14l7-9M4 11V4h7M13 4h7v7"/></svg></i>Séparer</button>
+          <button type="button" data-coup="doubler" class="orange"><i>×2</i>Doubler</button>
+        </div>
+        <button type="button" data-coup="tirer" class="vert grand"><i><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></i>Tirer</button>
+        <button type="button" data-coup="rester" class="rouge grand"><i><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></i>Rester</button>
+        <div class="cote">
+          <button type="button" data-coup="abandonner"><i><svg viewBox="0 0 24 24"><path d="M6 21V4h12l-3 4 3 4H6"/></svg></i>Abandonner</button>
+          <button type="button" data-coup="assurer"><i><svg viewBox="0 0 24 24"><path d="M12 3l7 2.5V11c0 5-3 8-7 10-4-2-7-5-7-10V5.5z"/></svg></i>Assurance</button>
+        </div>
+      </div>
+
+      <div id="mises">
+        <div class="jetons">
+          <button type="button" class="jeton j5" data-jeton="5" aria-label="Ajouter 5 euros">5</button>
+          <button type="button" class="jeton j25" data-jeton="25" aria-label="Ajouter 25 euros">25</button>
+          <button type="button" class="jeton j100" data-jeton="100" aria-label="Ajouter 100 euros">100</button>
+          <button type="button" class="jeton j500" data-jeton="500" aria-label="Ajouter 500 euros">500</button>
+        </div>
+        <div class="pilules"><button type="button" id="effacer">Effacer</button><button type="button" id="jouer" class="pleine">Jouer</button></div>
+      </div>
+
+      <div id="resultat">
+        <p id="montant"></p>
+        <p id="raison"></p>
+        <p id="serie"></p>
+        <div class="pilules"><button type="button" id="changer" aria-label="Changer la mise">Changer</button><button type="button" id="rejouer" class="pleine">Rejouer</button><button type="button" id="mise-double" aria-label="Doubler la mise et rejouer">×2</button></div>
+      </div>
+    </section>
+  </div>
+
+  <section id="joueur" aria-label="Vos cartes"></section>
+</main>
+
+<dialog id="menu" aria-labelledby="titre-menu">
+  <form method="dialog"><h2 id="titre-menu">Réglages</h2><button aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></form>
+  <button type="button" id="installer" hidden>Installer sur cet appareil</button>
+  <fieldset data-reglage="vitesse"><legend>Vitesse des cartes</legend>
+    <label><input type="radio" name="vitesse" value="normale">Normale</label><label><input type="radio" name="vitesse" value="rapide">Rapide</label><label><input type="radio" name="vitesse" value="eclair">Éclair</label></fieldset>
+  <fieldset data-reglage="jeux"><legend>Jeux de 52 cartes dans le sabot</legend>
+    <label><input type="radio" name="jeux" value="4">4</label><label><input type="radio" name="jeux" value="6">6</label><label><input type="radio" name="jeux" value="8">8</label></fieldset>
+  <label class="bascule">Montrer le bon coup à chaque fois<input type="checkbox" name="conseil"></label>
+  <label class="bascule">Sons<input type="checkbox" name="sons"></label>
+  <label class="bascule">Vibrations<input type="checkbox" name="vibrations"></label>
+
+  <h3>Vos parties</h3>
+  <dl id="stats"></dl>
+  <button type="button" id="recommencer"></button>
+
+  <h3>Les règles</h3>
+  <ul>
+    <li>Le but : battre la banque sans dépasser 21. L'as vaut 1 ou 11, les figures valent 10.</li>
+    <li>Un as et une carte de 10 dès le départ, c'est un blackjack. Il paie 3 pour 2.</li>
+    <li>La banque a une seule carte pendant que vous jouez. Elle tire jusqu'à 16 et reste à partir de 17.</li>
+    <li>Doubler : la mise double et vous recevez une seule carte.</li>
+    <li>Séparer : deux cartes de même valeur deviennent deux mains, jusqu'à quatre mains. Les as séparés reçoivent une seule carte chacun.</li>
+    <li>Abandonner : vous récupérez la moitié de la mise. C'est possible sur vos deux premières cartes, sauf contre un as.</li>
+    <li>Assurance : contre un as, vous misez la moitié en plus. Elle paie 2 pour 1 si la banque a un blackjack.</li>
+    <li>Si la banque a un blackjack, elle prend toutes les mises, même doublées ou séparées. Seul votre propre blackjack fait égalité.</li>
+  </ul>
+  <p>L'argent est fictif et il n'y a rien à acheter. Le jeu n'envoie rien sur Internet : votre solde reste sur cet appareil.</p>
+</dialog>
+
+<!-- La petite fenêtre qui propose d'installer le jeu -->
+<dialog id="invitation" aria-labelledby="titre-invitation">
+  <img src="icone-192.png" alt="" width="76" height="76">
+  <h2 id="titre-invitation">Installer le jeu ?</h2>
+  <p>Il aura son icône sur votre écran d'accueil et s'ouvrira en plein écran, même sans connexion.</p>
+  <ol id="marche" hidden></ol>
+  <button type="button" id="accepter">Installer</button>
+  <button type="button" id="plus-tard">Plus tard</button>
+</dialog>
+
+<script src="regles.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
