@@ -71,31 +71,63 @@
     if (reglages.vibrations) try { navigator.vibrate?.(motif); } catch { /* pas de vibreur */ }
   }
 
-  let audio;
-  function son(nom) {
+  /* ---------- Les sons ---------- */
+
+  // Des sons ronds et discrets : ils montent doucement et n'ont presque pas d'aigus. Aucun fichier à charger.
+  let audio, sortie, souffle, derniereCarte = 0;
+  function ouvrirSon() {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') audio.resume().catch(() => {}); // le téléphone coupe le son quand on change d'application
+    if (sortie) return;
+    sortie = audio.createBiquadFilter();
+    sortie.type = 'lowpass';
+    sortie.frequency.value = 1300;
+    sortie.connect(audio.destination);
+    souffle = audio.createBuffer(1, audio.sampleRate * 0.12, audio.sampleRate); // le frottement d'une carte
+    const grains = souffle.getChannelData(0);
+    for (let i = 0; i < grains.length; i++) grains[i] = Math.random() * 2 - 1;
+  }
+
+  /* Le son met un instant à démarrer : on le prépare dès l'entrée, sinon la deuxième carte serait muette. */
+  function preparerSon() {
+    if (reglages.sons) try { ouvrirSon(); } catch { /* pas de son possible */ }
+  }
+
+  /* Le volume monte en quelques millièmes de seconde puis s'éteint : c'est ce qui évite le claquement. */
+  function doser(debut, montee, duree, force) {
+    const g = audio.createGain();
+    g.gain.setValueAtTime(0, debut);
+    g.gain.linearRampToValueAtTime(force, debut + montee);
+    g.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
+    g.connect(sortie);
+    return g;
+  }
+  function note(debut, haut, bas, duree, force, montee = 0.012) {
+    const o = audio.createOscillator();
+    o.frequency.setValueAtTime(haut, debut);
+    o.frequency.exponentialRampToValueAtTime(bas, debut + duree);
+    o.connect(doser(debut, montee, duree, force));
+    o.start(debut);
+    o.stop(debut + duree);
+  }
+
+  function son(nom, dans = 0) {
     if (!reglages.sons) return;
     try {
-      audio ??= new (window.AudioContext || window.webkitAudioContext)();
-      const t = audio.currentTime;
-      const note = (frequence, debut, duree, force) => {
-        const o = audio.createOscillator(), g = audio.createGain();
-        o.frequency.value = frequence;
-        g.gain.setValueAtTime(force, t + debut);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + debut + duree);
-        o.connect(g).connect(audio.destination);
-        o.start(t + debut);
-        o.stop(t + debut + duree);
-      };
+      ouvrirSon();
+      const t = audio.currentTime + dans;
       if (nom === 'carte') {
-        const bruit = audio.createBuffer(1, audio.sampleRate * 0.05, audio.sampleRate), d = bruit.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
-        const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
-        s.buffer = bruit; f.type = 'bandpass'; f.frequency.value = 2600; g.gain.value = 0.35;
-        s.connect(f).connect(g).connect(audio.destination);
-        s.start();
+        if (t - derniereCarte < 0.07) return; // très vite, un son sur deux suffit
+        derniereCarte = t;
+        const ton = 0.93 + Math.random() * 0.14; // jamais deux fois exactement le même
+        note(t, 400 * ton, 230 * ton, 0.12, 0.14);
+        const frottement = audio.createBufferSource();
+        frottement.buffer = souffle;
+        frottement.connect(doser(t, 0.015, 0.08, 0.035));
+        frottement.start(t);
       }
-      if (nom === 'jeton') { note(2100, 0, 0.06, 0.12); note(3100, 0.03, 0.05, 0.08); }
-      if (nom === 'gagne') { note(660, 0, 0.16, 0.14); note(880, 0.09, 0.28, 0.14); }
+      if (nom === 'jeton') { note(t, 560, 500, 0.09, 0.08); note(t + 0.055, 740, 680, 0.09, 0.045); }
+      if (nom === 'gagne') [523, 659, 784].forEach((f, i) => note(t + i * 0.1, f, f, 0.5, 0.05, 0.03));
     } catch { /* pas de son possible */ }
   }
 
@@ -171,7 +203,7 @@
     const de = pile.getBoundingClientRect(), a = el.getBoundingClientRect(), { vol } = rythme();
     const corps = el.querySelector('.corps');
     animer(corps, [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(180deg)', offset: 0.2 }, { transform: 'rotateY(0)' }], vol, 'ease-out');
-    son('carte');
+    son('carte', vol * 0.6 / 1000); // au moment où la carte se pose
     return animer(el.firstElementChild, [{ transform: `translate(${de.left - a.left}px,${de.top - a.top}px) scale(${de.width / a.width})` }, { transform: 'none' }], vol).then(() => {
       el.querySelector('.dos')?.remove(); // le dos ne sert plus, une couche de moins à dessiner
       vue.posees = (vue.posees || 0) + 1;
@@ -383,7 +415,7 @@
   function montrerPanneau(mode) {
     // Un appui parti trop tôt ne doit pas tomber sur un bouton qui vient d'apparaître, surtout pas sur « Rejouer ».
     const neuf = milieu.dataset.mode !== mode || milieu.classList.contains('efface');
-    pretA = performance.now() + (!neuf ? 60 : mode === 'fin' ? 400 : 240);
+    if (neuf || mode === 'jeu') pretA = performance.now() + (!neuf ? 60 : mode === 'fin' ? 400 : 240);
     milieu.dataset.mode = mode;
     milieu.classList.remove('efface');
   }
@@ -496,13 +528,18 @@
   effacer.addEventListener('click', () => changerMise(0));
   $('#strategie').addEventListener('click', () => { if (libre()) montrerConseil(); });
   jouer.addEventListener('click', distribuer);
-  rejouer.addEventListener('click', distribuer);
-  changer.addEventListener('click', changerDeMise);
-  miseDouble.addEventListener('click', () => {
+
+  // Celui qui tape très vite sur « Tirer » ne doit pas relancer une main : après une fin, le doigt marque une pause.
+  let appui = 0, ecartAppuis = Infinity;
+  document.addEventListener('pointerdown', () => { ecartAppuis = performance.now() - appui; appui = performance.now(); }, true);
+  const posement = (action) => () => { if (ecartAppuis > 350) action(); };
+  rejouer.addEventListener('click', posement(distribuer));
+  changer.addEventListener('click', posement(changerDeMise));
+  miseDouble.addEventListener('click', posement(() => {
     if (!libre() || table.phase !== 'fin' || mise * 2 > table.solde) return;
     mise *= 2;
     distribuer();
-  });
+  }));
 
   // Toucher la table pendant que la banque joue passe directement au résultat.
   zone.addEventListener('pointerdown', () => {
@@ -552,6 +589,7 @@
 
   // La table compte comme une page : le bouton Retour du téléphone ramène à l'accueil au lieu de quitter.
   $('#entrer').addEventListener('click', () => {
+    preparerSon();
     history.pushState('table', '');
     montrerTable();
   });
@@ -622,8 +660,8 @@
     const nav = navigator.userAgent;
     if (/iPhone|iPad|iPod/.test(nav) || (/Mac/.test(nav) && navigator.maxTouchPoints > 1)) return ['Touchez le bouton Partager, le carré avec une flèche vers le haut. S\'il ne se voit pas, touchez d\'abord les trois points.', 'Choisissez «\u00a0Sur l\'écran d\'accueil\u00a0».', 'Touchez «\u00a0Ajouter\u00a0».'];
     if (/SamsungBrowser/.test(nav)) return ['Touchez le menu, les trois traits en bas à droite.', 'Choisissez d\'ajouter la page à l\'écran d\'accueil.', 'Confirmez.'];
-    if (/Android/.test(nav)) return ['Touchez les trois points du navigateur. S\'il n\'y en a pas, ouvrez d\'abord la page dans Chrome.', 'Choisissez «\u00a0Installer l\'application\u00a0» ou «\u00a0Ajouter à l\'écran d\'accueil\u00a0».', 'Confirmez.'];
-    return ['Ouvrez cette page dans Chrome ou dans Edge.', 'Cliquez sur l\'icône d\'installation, à droite dans la barre d\'adresse.'];
+    if (/Android/.test(nav)) return ['Touchez les trois points en haut à droite. S\'il n\'y en a pas, ouvrez d\'abord ce lien dans votre navigateur habituel.', 'Choisissez «\u00a0Ajouter à l\'écran d\'accueil\u00a0» ou «\u00a0Installer\u00a0».', 'Confirmez.'];
+    return ['Cliquez sur l\'icône d\'installation, à droite dans la barre d\'adresse. S\'il n\'y en a pas, ce navigateur ne sait pas installer le jeu.'];
   }
 
   function preparerFenetre(avecEtapes) {

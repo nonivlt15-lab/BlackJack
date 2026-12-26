@@ -4,6 +4,7 @@
   --lueur: #2e7a3d;
   --ombre: #194b24;
   --nuit: #0e2f15;   /* le panneau */
+  --feuille: #133a1c; /* les fenêtres : réglages, installation */
   --ivoire: #f5f3ea;
   --or: #ffd050;
   --vert: #63cf68;
@@ -203,39 +204,40 @@ header { display: grid; grid-template-columns: 56px 1fr 56px; align-items: cente
 @media (max-height: 679px) { #serie { display: none; } #raison { margin-bottom: 14px; } }
 
 /* ---------- Les fenêtres : réglages, installation ---------- */
-dialog { width: min(100vw, 520px); max-width: none; max-height: 88dvh; margin: auto auto 0; padding: 14px 20px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 26px 26px 0 0; background: #fbfaf6; color: var(--encre); overflow-y: auto; overscroll-behavior: contain; }
+dialog { width: min(100vw, 520px); max-width: none; max-height: 88dvh; margin: auto auto 0; padding: 14px 20px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0; background: var(--feuille); color: var(--ivoire); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #f5f3ea40 transparent; }
 dialog[open] { animation: monter .2s ease-out; }
 @keyframes monter { from { transform: translateY(40px); opacity: 0; } }
-dialog::backdrop { background: #06170aa6; }
+dialog::backdrop { background: #04110699; }
 dialog form { display: flex; justify-content: space-between; align-items: center; }
 dialog form button { width: 48px; height: 48px; margin-right: -12px; padding: 12px; }
 h2 { margin: 0; font-size: 24px; font-weight: 500; }
 h3 { margin: 24px 0 8px; font-size: 19px; font-weight: 500; }
 fieldset { display: flex; margin: 14px 0 0; padding: 0; border: 0; }
 legend { padding: 0 0 6px; }
-fieldset label { flex: 1; display: grid; place-items: center; min-height: 46px; border: 1.5px solid #b9b5a8; margin-left: -1.5px; cursor: pointer; }
+fieldset label { flex: 1; display: grid; place-items: center; min-height: 46px; border: 1.5px solid #57715a; margin-left: -1.5px; cursor: pointer; }
 fieldset label:first-of-type { margin-left: 0; border-radius: 99px 0 0 99px; }
 fieldset label:last-of-type { border-radius: 0 99px 99px 0; }
 fieldset input { position: absolute; opacity: 0; }
-fieldset label:has(:checked) { background: var(--tapis); border-color: var(--tapis); color: #fff; font-weight: 500; }
-fieldset label:has(:focus-visible) { outline: 3px solid var(--orange); outline-offset: 2px; z-index: 1; }
+fieldset label:has(:checked) { background: var(--or); border-color: var(--or); color: #2b2107; font-weight: 500; z-index: 1; }
+fieldset label:has(:focus-visible) { outline: 3px solid var(--ivoire); outline-offset: 2px; z-index: 2; }
 .bascule { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; margin-top: 6px; cursor: pointer; }
-.bascule input { flex: none; appearance: none; -webkit-appearance: none; width: 52px; height: 30px; margin: 0; border-radius: 99px; background: #a5a298; position: relative; cursor: pointer; transition: background .15s; }
+.bascule input { flex: none; appearance: none; -webkit-appearance: none; width: 52px; height: 30px; margin: 0; border-radius: 99px; background: #f5f3ea47; position: relative; cursor: pointer; transition: background .15s; }
 .bascule input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
-.bascule input:checked { background: var(--tapis); }
+.bascule input:checked { background: var(--or); }
 .bascule input:checked::after { transform: translateX(22px); }
 dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0; }
 dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
-#recommencer, #installer, #accepter, #plus-tard { width: 100%; min-height: 50px; margin-top: 14px; border: 1.5px solid #b9b5a8; border-radius: 99px; }
-#installer, #accepter { border-color: var(--tapis); background: var(--tapis); color: #fff; font-weight: 500; }
+#recommencer, #installer, #accepter, #plus-tard { width: 100%; min-height: 50px; margin-top: 14px; border: 1.5px solid #f5f3ea59; border-radius: 99px; }
 #invitation { padding-top: 26px; text-align: center; }
-#invitation img { border-radius: 18px; box-shadow: 0 3px 10px #0004; }
+#invitation img { border-radius: 18px; box-shadow: 0 3px 12px #0006; }
 #invitation h2 { margin-top: 12px; }
 #invitation p { margin-top: 8px; font-size: 17px; line-height: 1.4; text-wrap: balance; }
 #invitation ol { margin: 18px 0 4px; padding: 0; list-style: none; counter-reset: etape; text-align: left; font-size: 17px; }
 #invitation li { position: relative; margin: 0 0 12px; padding: 3px 0 0 42px; line-height: 1.4; counter-increment: etape; }
-#invitation li::before { content: counter(etape); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--tapis); color: #fff; font-weight: 500; }
-#accepter { min-height: 58px; font-size: 19px; }
+#invitation li::before { content: counter(etape); position: absolute; left: 0; top: 0; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--or); color: #2b2107; font-weight: 500; }
+#invitation li:only-child { padding: 0; text-align: center; text-wrap: balance; }
+#invitation li:only-child::before { content: none; }
+#accepter { min-height: 58px; border-color: var(--or); background: var(--or); color: #2b2107; font-size: 19px; font-weight: 500; }
 #plus-tard { margin-top: 8px; border-color: transparent; }
 #menu ul { margin: 0; padding-left: 20px; }
 #menu li { margin-bottom: 8px; line-height: 1.45; }

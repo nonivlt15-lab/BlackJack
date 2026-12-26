@@ -2,7 +2,7 @@
 
 Un blackjack simple et rapide, sans publicité et sans rien à acheter. L'argent est fictif. Il s'installe sur un téléphone et marche sans connexion.
 
-**Pour jouer : <https://nonivlt15-lab.github.io/BlackJack/>**
+**Pour jouer : <https://blackjack.trente-comparateur.workers.dev/>**
 
 <p>
   <img src="capture-1.jpg" width="230" alt="L'accueil">
@@ -15,7 +15,7 @@ Un blackjack simple et rapide, sans publicité et sans rien à acheter. L'argent
 Ouvrir l'adresse : le jeu propose lui-même de s'installer. Après « Plus tard », le bouton « Installer » reste dans les réglages (les trois points en haut à droite).
 
 - **Android** : toucher « Installer ». Si le navigateur ne le fait pas tout seul, le jeu montre où toucher.
-- **iPhone** : dans Safari, toucher le bouton Partager, puis « Sur l'écran d'accueil ».
+- **iPhone** : toucher le bouton Partager, puis « Sur l'écran d'accueil ».
 
 ## Changer quelque chose
 

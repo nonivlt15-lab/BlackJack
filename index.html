@@ -9,8 +9,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Blackjack, sans pub">
 <meta property="og:description" content="Un blackjack simple et rapide. L'argent est fictif, il n'y a rien à acheter.">
-<meta property="og:url" content="https://nonivlt15-lab.github.io/BlackJack/">
-<meta property="og:image" content="https://nonivlt15-lab.github.io/BlackJack/partage.jpg">
+<meta property="og:url" content="https://blackjack.trente-comparateur.workers.dev/">
+<meta property="og:image" content="https://blackjack.trente-comparateur.workers.dev/partage.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -114,7 +114,6 @@
 
 <dialog id="menu" aria-labelledby="titre-menu">
   <form method="dialog"><h2 id="titre-menu">Réglages</h2><button aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></form>
-  <button type="button" id="installer" hidden>Installer sur cet appareil</button>
   <fieldset data-reglage="vitesse"><legend>Vitesse des cartes</legend>
     <label><input type="radio" name="vitesse" value="normale">Normale</label><label><input type="radio" name="vitesse" value="rapide">Rapide</label><label><input type="radio" name="vitesse" value="eclair">Éclair</label></fieldset>
   <fieldset data-reglage="jeux"><legend>Jeux de 52 cartes dans le sabot</legend>
@@ -122,6 +121,7 @@
   <label class="bascule">Montrer le bon coup à chaque fois<input type="checkbox" name="conseil"></label>
   <label class="bascule">Sons<input type="checkbox" name="sons"></label>
   <label class="bascule">Vibrations<input type="checkbox" name="vibrations"></label>
+  <button type="button" id="installer" hidden>Installer ce jeu sur l'appareil</button>
 
   <h3>Vos parties</h3>
   <dl id="stats"></dl>
@@ -141,11 +141,11 @@
   <p>L'argent est fictif et il n'y a rien à acheter. Le jeu n'envoie rien sur Internet : votre solde reste sur cet appareil.</p>
 </dialog>
 
-<!-- La petite fenêtre qui propose d'installer le jeu -->
+<!-- La petite fenêtre qui propose d'installer ce jeu -->
 <dialog id="invitation" aria-labelledby="titre-invitation">
   <img src="icone-192.png" alt="" width="76" height="76">
-  <h2 id="titre-invitation">Installer le jeu ?</h2>
-  <p>Il aura son icône sur votre écran d'accueil et s'ouvrira en plein écran, même sans connexion.</p>
+  <h2 id="titre-invitation">Installer ce jeu ?</h2>
+  <p>C'est ce même jeu, avec son icône sur votre écran d'accueil. Il s'ouvrira en plein écran, même sans connexion.</p>
   <ol id="marche" hidden></ol>
   <button type="button" id="accepter">Installer</button>
   <button type="button" id="plus-tard">Plus tard</button>
